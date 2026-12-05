@@ -1,0 +1,8 @@
+[INFO] [1796317838.232905576] [basic_navigator]: Waiting for Nav2 activation (bt_navigator)...
+[INFO] [1796317842.245586311] [basic_navigator]: Nav2 is ready for use!
+[INFO] [1796317842.246989976] [basic_navigator]: Dispatching waypoint 1/3 in "map": (2.50, 0.00)
+[INFO] [1796317842.247965905] [basic_navigator]: Navigating to goal: 2.5 0.0...
+[WARN] [1796317842.250010383] [basic_navigator]: Pause requested on /pause_nav=True! Cancelling active navigation task.
+[INFO] [1796317842.352884563] [basic_navigator]: Canceling current task.
+[WARN] [1796317842.358929792] [basic_navigator]: Active waypoint 1/3 canceled (TaskResult.CANCELED); no subsequent waypoints will be dispatched.
+[INFO] [1796317842.359393622] [basic_navigator]: Mission finished: result=TaskResult.CANCELED, waypoints_dispatched=1/3

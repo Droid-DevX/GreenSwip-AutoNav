@@ -1,0 +1,15 @@
+controller_server:
+  ros__parameters:
+    controller_frequency: 20.0
+    FollowPath:
+      plugin: 
+
+planner_server:
+  ros__parameters:
+    GridBased:
+      plugin: 
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      robot_radius: 0.22
