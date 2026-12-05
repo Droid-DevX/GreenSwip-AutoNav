@@ -1,0 +1,19 @@
+test_01_green_target_detection_and_noise_rejection (__main__.TestPerceptionAndControlUnit) ... ok
+test_02_centroid_calculation (__main__.TestPerceptionAndControlUnit) ... ok
+test_03_center_deadband (__main__.TestPerceptionAndControlUnit) ... ok
+test_04_left_right_steering_response (__main__.TestPerceptionAndControlUnit) ... ok
+test_05_angular_velocity_saturation (__main__.TestPerceptionAndControlUnit) ... ok
+test_06_speed_reduction_during_sharp_turns (__main__.TestPerceptionAndControlUnit) ... ok
+test_07_08_09_manual_override_stop_persistence_and_release (__main__.TestVisionControlROSIntegration) ... [WARN] [1796317084.682327024] [vision_control_node]: Manual override ENGAGED: published immediate zero Twist.
+[INFO] [1796317085.375039180] [vision_control_node]: Manual override RELEASED: autonomous control allowed when valid input is present.
+ok
+test_10_camera_watchdog_timeout_under_0_5s (__main__.TestVisionControlROSIntegration) ... [WARN] [1796317086.161738877] [vision_control_node]: Camera watchdog timeout (>= 0.40s without valid frame): publishing zero Twist.
+ok
+test_11_12_video_eof_stop_and_no_autonomous_after_completion (__main__.TestVisionControlROSIntegration) ... [INFO] [1796317086.727691314] [vision_control_node]: Video stream reached EOF; publishing zero Twist.
+ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 2.957s
+
+OK
+[MEASURED] Watchdog stop latency after last valid frame: 0.4191 s

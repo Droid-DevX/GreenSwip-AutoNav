@@ -1,0 +1,124 @@
+=== Node & Topic check ===
+/vision_control_node
+Type: geometry_msgs/msg/Twist
+Publisher count: 1
+Subscription count: 0
+
+=== A. Normal tracking /cmd_vel (2s) ===
+linear:
+  x: 0.41845543725920636
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.1534956475120822
+---
+linear:
+  x: 0.4170717178122341
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.15610029588285343
+---
+linear:
+  x: 0.41617230017170215
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.15779331732385474
+---
+linear:
+
+=== B. Engage manual override ===
+publisher: beginning loop
+publishing #1: std_msgs.msg.Bool(data=True)
+
+linear:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+linear:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+linear:
+  x: 0.0
+
+=== C. Release manual override ===
+publisher: beginning loop
+publishing #1: std_msgs.msg.Bool(data=False)
+
+linear:
+  x: 0.5
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+linear:
+  x: 0.5
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+linear:
+  x: 0.5
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+linear:
+
+=== Waiting for 15s sample_path.mp4 EOF ===
+=== D. Post-EOF /cmd_vel verification (3s) ===
+linear:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+linear:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+linear:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+linear:
