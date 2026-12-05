@@ -4,7 +4,7 @@
 [PASS] Test 2: Expected message types are correct -- All topic types match expected ROS 2 interfaces
 [PASS] Test 3: Sensor messages and positive covariances received -- /wheel/odom=5, /imu/data=5, conditioned=(odom:5, imu:5, vx_var=0.020)
 [PASS] Test 4: Filtered odometry is received -- Received 7 msgs (odom->base_footprint, |q|=1.000000)
-[PASS] Test 5: Required TF transforms are available -- odom->base_footprint=(0.078,0.001,0.000); base_footprint->base_link=(0.000,0.000,0.150); base_link->imu_link=(0.000,0.000,0.000); base_footprint->imu_link=(0.000,0.000,0.150)
-[PASS] Test 6: Filter output remains active over 5.0s interval -- 151 msgs in 5.00s (30.19 Hz), max_dt=0.0337s, max_dp=0.0181m, max_dyaw=0.0069rad, net_dyaw=1.004rad
+[PASS] Test 5: Required TF transforms are available -- odom->base_footprint=(0.079,0.001,0.000); base_footprint->base_link=(0.000,0.000,0.150); base_link->imu_link=(0.000,0.000,0.000); base_footprint->imu_link=(0.000,0.000,0.150)
+[PASS] Test 6: Filter output remains active over 5.0s interval -- 151 msgs in 5.01s (30.16 Hz), max_dt=0.0335s, max_dp=0.0182m, max_dyaw=0.0070rad, net_dyaw=1.004rad
 [PASS] Test 7: EKF diagnostics report healthy status -- 2 diagnostic channels at OK level
 Summary: 7/7 PASS, 0 FAIL

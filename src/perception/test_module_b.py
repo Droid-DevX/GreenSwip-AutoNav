@@ -167,14 +167,44 @@ class TestPerceptionAndControlUnit(unittest.TestCase):
             self.assertAlmostEqual(det.error_px, expected_err_px, delta=2.0)
             self.assertAlmostEqual(det.error_norm, expected_err_px / 320.0, delta=0.01)
 
-    def test_03_center_deadband(self) -> None:
-        cfg = ControlConfig(deadband_norm=0.05, max_linear_vel=0.5, max_angular_vel=0.8)
+    def test_03_center_deadband_and_boundary_continuity(self) -> None:
+        cfg = ControlConfig(deadband_norm=0.04, kp_angular=1.2, kd_angular=0.15, smoothing_alpha=0.35, max_linear_vel=0.5, max_angular_vel=0.8)
+
+        # 1-3. Centered, small positive, small negative in-deadband inputs -> exact 0.0 angular.z
         ctrl = SteeringSpeedController(cfg)
-        for small_err in (0.0, 0.02, -0.04, 0.05, -0.05):
+        for small_err in (0.0, 0.02, -0.02, 0.04, -0.04):
             ctrl.reset()
             v, w = ctrl.compute(small_err, dt=1.0 / 30.0)
             self.assertEqual(w, 0.0)
             self.assertAlmostEqual(v, cfg.max_linear_vel, places=6)
+
+        # 4. One-pixel centroid wobble around 640px center (cx = 319, 320, 321, 320) sequentially without reset
+        ctrl_wobble = SteeringSpeedController(cfg)
+        for cx in (319, 320, 321, 320, 319, 321):
+            det = detect_green_target(make_synthetic_frame(width=640, height=480, target_cx=cx, radius=30))
+            self.assertTrue(det.valid)
+            self.assertLessEqual(abs(det.error_norm), cfg.deadband_norm)
+            v, w = ctrl_wobble.compute(det.error_norm, dt=1.0 / 30.0)
+            self.assertEqual(w, 0.0, f'Expected exact 0.0 angular.z for 1-px wobble cx={cx}, got {w}')
+            self.assertAlmostEqual(v, cfg.max_linear_vel, places=6)
+
+        # 5. Repeated near-center alternating errors across deadband -> exact 0.0 angular.z (no D leakage)
+        ctrl_seq = SteeringSpeedController(cfg)
+        for seq_err in (0.03, -0.03, 0.038, -0.039, 0.01, -0.02, 0.0):
+            v, w = ctrl_seq.compute(seq_err, dt=1.0 / 30.0)
+            self.assertEqual(w, 0.0, f'Expected exact 0.0 angular.z inside deadband for e={seq_err}, got {w}')
+            self.assertAlmostEqual(v, cfg.max_linear_vel, places=6)
+
+        # 6. Inside -> outside deadband transition uses deadband-adjusted error without jump from -0.03
+        ctrl_boundary = SteeringSpeedController(cfg)
+        ctrl_boundary.compute(-0.035, dt=1.0 / 30.0)  # inside deadband (prev adjusted error must stay 0.0)
+        ctrl_ref = SteeringSpeedController(cfg)
+        ctrl_ref.compute(0.0, dt=1.0 / 30.0)
+        v_step, w_step = ctrl_boundary.compute(0.06, dt=1.0 / 30.0)
+        v_ref, w_ref = ctrl_ref.compute(0.06, dt=1.0 / 30.0)
+        self.assertLess(w_step, 0.0)
+        self.assertAlmostEqual(w_step, w_ref, places=9)
+        self.assertAlmostEqual(v_step, v_ref, places=9)
 
     def test_04_left_right_steering_response(self) -> None:
         cfg = ControlConfig(deadband_norm=0.04, max_angular_vel=0.8)
@@ -328,6 +358,10 @@ class TestVisionControlROSIntegration(unittest.TestCase):
                 ),
                 'Expected autonomous non-zero Twist prior to watchdog stall',
             )
+            # Confirm no spurious startup watchdog trip occurred during normal streaming.
+            self.assertFalse(node._watchdog_tripped, 'Watchdog should not trip during normal startup/streaming')
+            self.assertFalse(any(v == 0.0 and w == 0.0 for _, v, w in harness.snapshot()),
+                             'Unexpected zero Twist before camera stall')
 
             # Stall camera stream and record exact timestamp of last valid frame
             fake_cap.stop_frames()
@@ -343,8 +377,9 @@ class TestVisionControlROSIntegration(unittest.TestCase):
             zero_times = [t for t, v, w in harness.snapshot() if v == 0.0 and w == 0.0]
             latency = zero_times[0] - t_stall
             print(f'[MEASURED] Watchdog stop latency after last valid frame: {latency:.4f} s')
+            self.assertLess(latency, 0.35, f'Watchdog latency {latency:.4f}s exceeded 0.35s target safety margin')
             self.assertLess(latency, 0.5, f'Watchdog latency {latency:.4f}s exceeded 0.5s limit')
-            self.assertGreater(latency, 0.3, 'Watchdog tripped unexpectedly early before timeout')
+            self.assertGreater(latency, 0.18, 'Watchdog tripped unexpectedly early before timeout')
         finally:
             self._stop_system(node, harness, executor, thread)
 

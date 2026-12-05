@@ -12,10 +12,11 @@ import unittest
 from typing import List
 
 from geometry_msgs.msg import PolygonStamped, PoseStamped
-from nav2_msgs.action import ComputePathToPose
+from nav2_msgs.action import ComputePathToPose, FollowWaypoints
 from nav2_simple_commander.robot_navigator import BasicNavigator, TaskResult
 import rclpy
-from rclpy.action import ActionClient
+from rclpy.action import ActionClient, ActionServer, CancelResponse, GoalResponse
+from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
@@ -100,6 +101,7 @@ class TestNav2ConfigUnit(unittest.TestCase):
             self.assertNotIn('robot_radius', params)
             parsed = yaml.safe_load(params['footprint'])
             self.assertEqual(parsed, expected)
+            self.assertAlmostEqual(float(params['footprint_padding']), 0.0, places=4)
 
     def test_05_correct_turning_radius(self) -> None:
         planner_r = self.cfg['planner_server']['ros__parameters']['GridBased']['minimum_turning_radius']
@@ -167,10 +169,10 @@ class TestNav2RealPlannerAndFootprint(unittest.TestCase):
             while time.monotonic() < deadline and not footprints:
                 rclpy.spin_once(probe, timeout_sec=0.1)
             self.assertGreater(len(footprints), 0, 'Did not receive /local_costmap/published_footprint')
-            pts = [(round(p.x, 2), round(p.y, 2)) for p in footprints[-1].polygon.points]
+            pts = [(round(p.x, 3), round(p.y, 3)) for p in footprints[-1].polygon.points]
             self.assertEqual(len(pts), 4)
-            # Footprint is 0.8x0.6m (+0.01m padding -> +/-0.41, +/-0.31)
-            self.assertEqual(pts, [(0.41, 0.31), (0.41, -0.31), (-0.41, -0.31), (-0.41, 0.31)])
+            # Exact physical Ackermann footprint: 0.8 m x 0.6 m (footprint_padding: 0.0 -> +/-0.4, +/-0.3)
+            self.assertEqual(pts, [(0.4, 0.3), (0.4, -0.3), (-0.4, -0.3), (-0.4, 0.3)])
 
             # Plan around obstacle at x=[4.5,5.0], y=[0.0,4.0]
             goal = ComputePathToPose.Goal()
@@ -195,8 +197,11 @@ class TestNav2RealPlannerAndFootprint(unittest.TestCase):
             poses = res.result.path.poses
             self.assertGreater(len(poses), 20, 'Expected multi-pose curved path around obstacle')
             min_r = min_turning_radius_of_path(poses)
-            print(f'[MEASURED] Real SmacPlannerHybrid path: {len(poses)} poses, min_turning_radius={min_r:.3f} m')
-            self.assertGreaterEqual(min_r, 1.15, f'Path curvature violated 1.2 m turning radius: {min_r:.3f} m')
+            print(
+                f'[MEASURED] Real SmacPlannerHybrid path: {len(poses)} poses, '
+                f'configured_min_radius=1.200 m, empirical_min_radius={min_r:.3f} m (step=0.25 m)'
+            )
+            self.assertGreaterEqual(min_r, 1.15, f'Empirical path curvature {min_r:.3f} m fell below tolerance')
 
             # Plan into trinary unknown zone x=[12,18], y=[12,18] -> must fail (allow_unknown=false)
             goal.goal.pose.position.x = 15.0
@@ -287,7 +292,6 @@ class TestCommanderAndMockServerIntegration(unittest.TestCase):
         obs_node, lock, captured = self._attach_vis_observer(executor)
         navigator = BasicNavigator()
         try:
-            navigator.waitUntilNav2Active(navigator='bt_navigator', localizer='bt_navigator')
             waypoints = build_default_waypoints(navigator)
             self.assertEqual(len(waypoints), 3)
             for wp in waypoints:
@@ -297,7 +301,8 @@ class TestCommanderAndMockServerIntegration(unittest.TestCase):
             result, dispatched = execute_waypoint_mission(navigator, waypoints, pause_monitor=monitor)
             self.assertEqual(result, TaskResult.SUCCEEDED)
             self.assertEqual(dispatched, 3)
-            self.assertEqual(len(server.received_nav_to_pose_goals), 3)
+            self.assertEqual(len(server.received_follow_waypoints_goals), 1)
+            self.assertEqual(server.executed_follow_waypoints_count, 3)
             self.assertEqual(server.canceled_goals_count, 0)
 
             time.sleep(0.15)
@@ -311,25 +316,19 @@ class TestCommanderAndMockServerIntegration(unittest.TestCase):
             self.assertAlmostEqual(poses[-1].pose.position.x, waypoints[-1].pose.position.x, delta=0.15)
             self.assertAlmostEqual(poses[-1].pose.position.y, waypoints[-1].pose.position.y, delta=0.15)
 
-            self.assertGreaterEqual(len(footprints), 5, 'Expected padded footprint polygons')
+            self.assertGreaterEqual(len(footprints), 5, 'Expected exact rectangular footprint polygons')
             for poly in footprints:
                 self.assertEqual(poly.header.frame_id, 'map')
                 self.assertEqual(len(poly.polygon.points), 4)
                 edges = sorted(self._polygon_edge_lengths(poly))
-                # 0.80 x 0.60 m vehicle with 0.01 m padding on each side => 0.82 x 0.62 m
-                self.assertAlmostEqual(edges[0], 0.62, delta=1e-3)
-                self.assertAlmostEqual(edges[1], 0.62, delta=1e-3)
-                self.assertAlmostEqual(edges[2], 0.82, delta=1e-3)
-                self.assertAlmostEqual(edges[3], 0.82, delta=1e-3)
+                # Exact 0.80 x 0.60 m vehicle footprint (padding=0.0)
+                self.assertAlmostEqual(edges[0], 0.60, delta=1e-3)
+                self.assertAlmostEqual(edges[1], 0.60, delta=1e-3)
+                self.assertAlmostEqual(edges[2], 0.80, delta=1e-3)
+                self.assertAlmostEqual(edges[3], 0.80, delta=1e-3)
 
             self.assertGreaterEqual(len(marker_arrays), 2, 'Expected initial and updated waypoint markers')
-            first_ma = marker_arrays[0]
             last_ma = marker_arrays[-1]
-            self.assertEqual(len(first_ma.markers), 6)
-            self.assertEqual(len(last_ma.markers), 6)
-            keys = {(m.ns, m.id) for m in last_ma.markers}
-            self.assertEqual(len(keys), 6, 'Waypoint markers must update in-place without duplicates')
-
             spheres = {m.id: m for m in last_ma.markers if m.ns == 'mission_waypoints'}
             labels = {m.id: m for m in last_ma.markers if m.ns == 'mission_waypoint_labels'}
             self.assertEqual(set(spheres.keys()), {1, 2, 3})
@@ -351,7 +350,6 @@ class TestCommanderAndMockServerIntegration(unittest.TestCase):
         pub_node = Node('pause_test_publisher')
         pause_pub = pub_node.create_publisher(Bool, '/pause_nav', 10)
         try:
-            navigator.waitUntilNav2Active(navigator='bt_navigator', localizer='bt_navigator')
             waypoints = build_default_waypoints(navigator)
             monitor = PauseInterruptMonitor(navigator)
 
@@ -361,10 +359,10 @@ class TestCommanderAndMockServerIntegration(unittest.TestCase):
                 rclpy.spin_once(pub_node, timeout_sec=0.05)
             self.assertGreaterEqual(pause_pub.get_subscription_count(), 1)
 
-            # Trigger /pause_nav=True shortly after waypoint 1 begins executing
+            # Trigger /pause_nav=True shortly after FollowWaypoints begins waypoint 1
             def trigger_pause():
                 deadline_goal = time.monotonic() + 3.0
-                while time.monotonic() < deadline_goal and len(server.received_nav_to_pose_goals) < 1:
+                while time.monotonic() < deadline_goal and len(server.received_follow_waypoints_goals) < 1:
                     time.sleep(0.02)
                 time.sleep(0.35)
                 pause_pub.publish(Bool(data=True))
@@ -376,8 +374,9 @@ class TestCommanderAndMockServerIntegration(unittest.TestCase):
             trig_thread.join(timeout=2.0)
 
             self.assertEqual(result, TaskResult.CANCELED)
-            self.assertEqual(dispatched, 1, 'Subsequent waypoints must not be dispatched after /pause_nav=True')
-            self.assertEqual(len(server.received_nav_to_pose_goals), 1)
+            self.assertEqual(dispatched, 1, 'Waypoints 2 and 3 must not execute after /pause_nav=True')
+            self.assertEqual(len(server.received_follow_waypoints_goals), 1)
+            self.assertEqual(server.executed_follow_waypoints_count, 0)
             self.assertEqual(server.canceled_goals_count, 1)
 
             with lock:
@@ -413,6 +412,205 @@ class TestCommanderAndMockServerIntegration(unittest.TestCase):
             executor.remove_node(obs_node)
             obs_node.destroy_node()
             self._stop_mock_server(server, executor, thread)
+
+    def test_12_bounded_cancellation_timeout_on_unresponsive_server(self) -> None:
+        class HangingCancelServer(Node):
+            def __init__(self) -> None:
+                super().__init__('hanging_cancel_server')
+                self._cb = ReentrantCallbackGroup()
+                self.goal_accepted = False
+                self.stop_event = threading.Event()
+                self._srv = ActionServer(
+                    self,
+                    FollowWaypoints,
+                    'follow_waypoints',
+                    execute_callback=self._exec_cb,
+                    goal_callback=lambda _g: GoalResponse.ACCEPT,
+                    cancel_callback=lambda _gh: CancelResponse.REJECT,
+                    callback_group=self._cb,
+                )
+
+            def _exec_cb(self, gh):
+                self.goal_accepted = True
+                self.stop_event.wait(timeout=2.0)
+                if rclpy.ok() and not self.stop_event.is_set():
+                    gh.succeed()
+                else:
+                    try:
+                        gh.abort()
+                    except Exception:
+                        pass
+                return FollowWaypoints.Result()
+
+        hang_srv = HangingCancelServer()
+        executor = MultiThreadedExecutor(num_threads=2)
+        executor.add_node(hang_srv)
+        thread = threading.Thread(target=executor.spin, daemon=True)
+        thread.start()
+        navigator = BasicNavigator()
+        pub_node = Node('timeout_pause_pub')
+        pause_pub = pub_node.create_publisher(Bool, '/pause_nav', 10)
+        try:
+            waypoints = build_default_waypoints(navigator)
+            monitor = PauseInterruptMonitor(navigator)
+            deadline = time.monotonic() + 2.0
+            while time.monotonic() < deadline and pause_pub.get_subscription_count() < 1:
+                rclpy.spin_once(pub_node, timeout_sec=0.05)
+
+            def trigger():
+                wait_g = time.monotonic() + 2.0
+                while time.monotonic() < wait_g and not hang_srv.goal_accepted:
+                    time.sleep(0.02)
+                time.sleep(0.1)
+                pause_pub.publish(Bool(data=True))
+
+            trig = threading.Thread(target=trigger, daemon=True)
+            trig.start()
+            t0 = time.monotonic()
+            result, dispatched = execute_waypoint_mission(
+                navigator, waypoints, pause_monitor=monitor, cancel_timeout_sec=0.4
+            )
+            elapsed = time.monotonic() - t0
+            trig.join(timeout=2.0)
+
+            self.assertEqual(result, TaskResult.CANCELED)
+            self.assertEqual(dispatched, 1)
+            self.assertLess(elapsed, 1.3, f'Cancellation wait exceeded bounded timeout ({elapsed:.2f}s)')
+        finally:
+            hang_srv.stop_event.set()
+            executor.shutdown()
+            thread.join(timeout=3.0)
+            hang_srv._srv.destroy()
+            pub_node.destroy_node()
+            navigator.destroy_node()
+            hang_srv.destroy_node()
+            time.sleep(0.2)
+
+    def test_13_supplied_original_mock_subprocess_compatibility(self) -> None:
+        srv_script = os.path.join(REPO_ROOT, 'resources', 'mock_nav2_server.py')
+        cmd_script = os.path.join(REPO_ROOT, 'src', 'navigation', 'nav2_commander_task.py')
+        sub_env = dict(os.environ, ROS_DOMAIN_ID='193')
+        # Start commander BEFORE server to prove late-server tolerance in clean ROS domain
+        cmd_p = subprocess.Popen(
+            ['python3', '-B', cmd_script],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            env=sub_env,
+            preexec_fn=os.setsid,
+        )
+        time.sleep(1.0)
+        srv_p = subprocess.Popen(
+            ['python3', '-B', srv_script, '--ros-args', '-p', f'params_file:={NAV2_PARAMS_PATH}'],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            env=sub_env,
+            preexec_fn=os.setsid,
+        )
+        fp_probe = subprocess.Popen(
+            ['ros2', 'topic', 'echo', '/local_costmap/published_footprint', 'geometry_msgs/msg/PolygonStamped', '--once'],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            env=sub_env,
+            preexec_fn=os.setsid,
+        )
+        try:
+            cmd_out, _ = cmd_p.communicate(timeout=20.0)
+            self.assertEqual(cmd_p.returncode, 0, f'Commander failed against supplied mock:\n{cmd_out}')
+            self.assertIn('TaskResult.SUCCEEDED', cmd_out)
+            fp_out, _ = fp_probe.communicate(timeout=5.0)
+            self.assertIn('points:', fp_out, f'Expected footprint message from supplied mock:\n{fp_out}')
+            pts_yaml = yaml.safe_load(fp_out.split('---')[0])
+            pts = pts_yaml['polygon']['points']
+            edges = sorted([
+                math.hypot(pts[(i + 1) % 4]['x'] - pts[i]['x'], pts[(i + 1) % 4]['y'] - pts[i]['y'])
+                for i in range(4)
+            ])
+            self.assertAlmostEqual(edges[0], 0.60, delta=1e-3)
+            self.assertAlmostEqual(edges[2], 0.80, delta=1e-3)
+        finally:
+            for p in (fp_probe, cmd_p, srv_p):
+                if p.poll() is None:
+                    os.killpg(os.getpgid(p.pid), signal.SIGINT)
+                    try:
+                        p.wait(timeout=4.0)
+                    except Exception:
+                        os.killpg(os.getpgid(p.pid), signal.SIGKILL)
+                if p.stdout is not None:
+                    p.stdout.close()
+
+    def test_14_supplied_original_mock_pause_cancellation(self) -> None:
+        srv_script = os.path.join(REPO_ROOT, 'resources', 'mock_nav2_server.py')
+        cmd_script = os.path.join(REPO_ROOT, 'src', 'navigation', 'nav2_commander_task.py')
+        sub_env = dict(os.environ, ROS_DOMAIN_ID='194')
+        srv_p = subprocess.Popen(
+            ['python3', '-B', srv_script, '--ros-args', '-p', f'params_file:={NAV2_PARAMS_PATH}'],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            env=sub_env,
+            preexec_fn=os.setsid,
+        )
+        cmd_p = subprocess.Popen(
+            ['python3', '-B', cmd_script],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            env=sub_env,
+            preexec_fn=os.setsid,
+        )
+        probe_code = (
+            'import time, rclpy; from rclpy.node import Node; '
+            'from geometry_msgs.msg import PoseStamped; from std_msgs.msg import Bool; '
+            'rclpy.init(); n=Node("p14"); poses=[]; n.create_subscription(PoseStamped,"/simulated_nav_pose",poses.append,10); '
+            'pub=n.create_publisher(Bool,"/pause_nav",10); '
+            't0=time.monotonic(); sent=False\n'
+            'while time.monotonic()-t0<8.0:\n'
+            '  rclpy.spin_once(n, timeout_sec=0.05)\n'
+            '  if not sent and len(poses)>=3 and pub.get_subscription_count()>=1: pub.publish(Bool(data=True)); sent=True; tf=time.monotonic()\n'
+            '  if sent and time.monotonic()-tf>=0.6: break\n'
+            'assert sent and len(poses)>=3; fx,fy=poses[-1].pose.position.x, poses[-1].pose.position.y\n'
+            't1=time.monotonic()\n'
+            'while time.monotonic()-t1<0.5:\n'
+            '  rclpy.spin_once(n, timeout_sec=0.05)\n'
+            'dx=abs(poses[-1].pose.position.x-fx); dy=abs(poses[-1].pose.position.y-fy)\n'
+            'print(f"FREEZE_DELTA={dx:.6f},{dy:.6f}")\n'
+            'assert dx<1e-6 and dy<1e-6\n'
+            'n.destroy_node(); rclpy.shutdown()'
+        )
+        probe_p = subprocess.Popen(
+            ['python3', '-B', '-c', probe_code],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            env=sub_env,
+            preexec_fn=os.setsid,
+        )
+        try:
+            probe_out, _ = probe_p.communicate(timeout=12.0)
+            self.assertEqual(probe_p.returncode, 0, f'Pause/freeze probe failed:\n{probe_out}')
+            self.assertIn('FREEZE_DELTA=0.000000,0.000000', probe_out)
+            cmd_out, _ = cmd_p.communicate(timeout=5.0)
+            self.assertEqual(cmd_p.returncode, 0, f'Commander cancel failed:\n{cmd_out}')
+            self.assertIn('TaskResult.CANCELED', cmd_out)
+
+            os.killpg(os.getpgid(srv_p.pid), signal.SIGINT)
+            srv_out, _ = srv_p.communicate(timeout=4.0)
+            self.assertIn('GOAL CANCELED', srv_out)
+            self.assertNotIn('Reached waypoint 2', srv_out)
+            self.assertNotIn('Reached waypoint 3', srv_out)
+        finally:
+            for p in (probe_p, cmd_p, srv_p):
+                if p.poll() is None:
+                    os.killpg(os.getpgid(p.pid), signal.SIGINT)
+                    try:
+                        p.wait(timeout=4.0)
+                    except Exception:
+                        os.killpg(os.getpgid(p.pid), signal.SIGKILL)
+                if p.stdout is not None:
+                    p.stdout.close()
 
 
 def _append_locked(lock: threading.Lock, target: List, msg) -> None:

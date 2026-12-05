@@ -56,7 +56,6 @@ evidence/module_c_runtime_demo.log
 evidence/module_c_server_pause.log
 evidence/module_c_rviz_demo.log
 
-# Submission-only & private local documentation (preserved outside public GitHub)
-DEBUG_LOG.md
+# Submission-only & private local documentation (preserved outside public GitHub; DEBUG_LOG.md tracked)
 REPOSITORY_CLEANUP_AUDIT.md
 reports/

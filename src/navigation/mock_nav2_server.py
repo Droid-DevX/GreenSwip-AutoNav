@@ -32,7 +32,7 @@ from visualization_msgs.msg import Marker, MarkerArray
 
 
 DEFAULT_FOOTPRINT_STR = '[[0.4, 0.3], [0.4, -0.3], [-0.4, -0.3], [-0.4, 0.3]]'
-DEFAULT_FOOTPRINT_PADDING = 0.01
+DEFAULT_FOOTPRINT_PADDING = 0.0
 
 
 def yaw_from_quaternion(x: float, y: float, z: float, w: float) -> float:
@@ -89,6 +89,8 @@ class MockNav2Server(Node):
         self._current_yaw = 0.0
         self._current_q = (0.0, 0.0, 0.0, 1.0)
         self.received_nav_to_pose_goals: List[PoseStamped] = []
+        self.received_follow_waypoints_goals: List[List[PoseStamped]] = []
+        self.executed_follow_waypoints_count: int = 0
         self.canceled_goals_count: int = 0
 
         # Lifecycle GetState services expected by BasicNavigator.waitUntilNav2Active()
@@ -336,6 +338,8 @@ class MockNav2Server(Node):
 
     def _execute_follow_waypoints(self, goal_handle) -> FollowWaypoints.Result:
         poses: List[PoseStamped] = list(goal_handle.request.poses)
+        with self._pose_lock:
+            self.received_follow_waypoints_goals.append(poses)
         self.get_logger().info(f'Accepted FollowWaypoints goal with {len(poses)} waypoints.')
         self._publish_follow_waypoints_markers(poses)
         feedback_msg = FollowWaypoints.Feedback()
@@ -356,6 +360,8 @@ class MockNav2Server(Node):
                 result.missed_waypoints = list(range(idx, len(poses)))
                 self._mark_canceled(goal_handle, f'FollowWaypoints canceled during waypoint index {idx}.')
                 return result
+            with self._pose_lock:
+                self.executed_follow_waypoints_count += 1
 
         result.missed_waypoints = []
         goal_handle.succeed()

@@ -3,6 +3,8 @@ import time
 import ast
 import yaml
 import rclpy
+from rclpy.callback_groups import ReentrantCallbackGroup
+from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
 from nav2_msgs.action import FollowWaypoints
@@ -31,6 +33,7 @@ class MockNav2Server(Node):
         self.marker_pub = self.create_publisher(MarkerArray, '/nav2_visual_markers', 10)
         self.pose_pub = self.create_publisher(PoseStamped, '/simulated_nav_pose', 10)
 
+        self._cb_group = ReentrantCallbackGroup()
         self._action_server = ActionServer(
             self,
             FollowWaypoints,
@@ -38,8 +41,9 @@ class MockNav2Server(Node):
             execute_callback=self.execute_callback,
             goal_callback=self.goal_callback,
             cancel_callback=self.cancel_callback,
+            callback_group=self._cb_group,
         )
-        self.timer = self.create_timer(0.2, self.publish_footprint)
+        self.timer = self.create_timer(0.2, self.publish_footprint, callback_group=self._cb_group)
         self.rx, self.ry = 0.0, 0.0
 
     def publish_footprint(self):
@@ -102,9 +106,17 @@ class MockNav2Server(Node):
 def main():
     rclpy.init()
     node = MockNav2Server()
-    rclpy.spin(node)
-    node.destroy_node()
-    rclpy.shutdown()
+    executor = MultiThreadedExecutor(num_threads=4)
+    executor.add_node(node)
+    try:
+        executor.spin()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        executor.shutdown()
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == '__main__':

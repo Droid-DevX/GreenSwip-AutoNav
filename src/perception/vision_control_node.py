@@ -132,23 +132,22 @@ class SteeringSpeedController:
         db = clamp(cfg.deadband_norm, 0.0, 0.99)
 
         if abs(e) <= db:
-            e_db = 0.0
-        else:
-            sign = 1.0 if e > 0.0 else -1.0
-            e_db = sign * ((abs(e) - db) / (1.0 - db))
+            self._prev_error_norm = 0.0
+            self._filtered_angular = 0.0
+            return float(cfg.max_linear_vel), 0.0
+
+        sign = 1.0 if e > 0.0 else -1.0
+        e_db = sign * ((abs(e) - db) / (1.0 - db))
 
         if self._prev_error_norm is None or dt <= 1e-4:
             de_dt = 0.0
         else:
-            de_dt = (e - self._prev_error_norm) / dt
-        self._prev_error_norm = e
+            de_dt = (e_db - self._prev_error_norm) / dt
+        self._prev_error_norm = e_db
 
         raw_angular = -(cfg.kp_angular * e_db + cfg.kd_angular * de_dt)
         alpha = clamp(cfg.smoothing_alpha, 0.01, 1.0)
         self._filtered_angular = alpha * raw_angular + (1.0 - alpha) * self._filtered_angular
-
-        if abs(e) <= db and abs(self._filtered_angular) < 1e-3:
-            self._filtered_angular = 0.0
 
         angular_z = clamp(self._filtered_angular, -cfg.max_angular_vel, cfg.max_angular_vel)
         # Keep internal filter state aligned with saturated output to avoid windup.
@@ -181,8 +180,8 @@ class VisionControlNode(Node):
         self.declare_parameter('morph_kernel_size', 5)
         self.declare_parameter('min_contour_area', 500.0)
         self.declare_parameter('frame_rate_hz', 30.0)
-        self.declare_parameter('watchdog_timeout_sec', 0.4)
-        self.declare_parameter('watchdog_timer_period_sec', 0.05)
+        self.declare_parameter('watchdog_timeout_sec', 0.25)
+        self.declare_parameter('watchdog_timer_period_sec', 0.02)
 
         video_path = video_path_override if video_path_override is not None else str(self.get_parameter('video_path').value)
         self._hsv_lower = tuple(int(v) for v in self.get_parameter('hsv_lower').value)
