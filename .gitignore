@@ -1,0 +1,62 @@
+# Python cache and bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# ROS 2 colcon workspace artifacts
+build/
+install/
+log/
+
+# Project runtime logs and temporary files (preserve clean baseline logs)
+logs/*.log
+!logs/baseline_*.log
+logs/baseline_ekf.log
+logs/*.bag
+logs/*.db3
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+
+# IDE & editor metadata
+.vscode/
+.idea/
+*.code-workspace
+.project
+.pydevproject
+
+# Generated recordings, root TF diagrams, and temporary media (preserve supplied sample_path.mp4)
+*.avi
+*.mkv
+rosbag2_*/
+frames_*.gv
+frames_*.pdf
+
+# Empty root placeholder & raw logs containing local machine paths/hostnames
+/mock_nav2_server.py
+evidence/corrected_launch.log
+evidence/module_b_node.log
+evidence/module_c_runtime_demo.log
+evidence/module_c_server_pause.log
+evidence/module_c_rviz_demo.log
+
+# Submission-only & private local documentation (preserved outside public GitHub)
+DEBUG_LOG.md
+REPOSITORY_CLEANUP_AUDIT.md
+reports/

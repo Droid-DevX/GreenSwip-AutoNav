@@ -1,0 +1,7 @@
+# Minimal Python dependencies for GreenSwip AutoNav (Phase 0)
+# Note: ROS 2 Humble binary Python extensions (e.g., cv_bridge) are compiled
+# against NumPy 1.x. Pinning numpy<2 avoids _ARRAY_API ABI mismatches if
+# ROS C-extension bindings are imported alongside pip packages.
+numpy<2
+opencv-python>=4.5.4
+PyYAML>=6.0
