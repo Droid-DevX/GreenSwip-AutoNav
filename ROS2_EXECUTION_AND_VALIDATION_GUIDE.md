@@ -89,7 +89,7 @@ Because `sample_path.mp4` is **15.0 seconds** long at 30 Hz, **start `ros2 topic
 
 1. **Terminal 2 (Start listener FIRST):**
    ```bash
-   ros2 topic echo /cmd_vel
+   ros2 topic echo /cmd_vel geometry_msgs/msg/Twist
    ```
 2. **Terminal 1 (Start `vision_control_node`):**
    ```bash
