@@ -1,0 +1,192 @@
+header:
+  stamp:
+    sec: 1796302173
+    nanosec: 61459317
+  frame_id: ''
+status:
+- level: "\x02"
+  name: 'ekf_filter_node: odometry/filtered topic status'
+  message: No events recorded.
+  hardware_id: none
+  values:
+  - key: Events in window
+    value: '0'
+  - key: Events since startup
+    value: '0'
+  - key: Duration of window (s)
+    value: '1.997391'
+  - key: Actual frequency (Hz)
+    value: '0.000000'
+  - key: Minimum acceptable frequency (Hz)
+    value: '25.200000'
+  - key: Maximum acceptable frequency (Hz)
+    value: '35.200000'
+---
+header:
+  stamp:
+    sec: 1796302174
+    nanosec: 61549638
+  frame_id: ''
+status:
+- level: "\x02"
+  name: 'ekf_filter_node: odometry/filtered topic status'
+  message: No events recorded.
+  hardware_id: none
+  values:
+  - key: Events in window
+    value: '0'
+  - key: Events since startup
+    value: '0'
+  - key: Duration of window (s)
+    value: '2.997473'
+  - key: Actual frequency (Hz)
+    value: '0.000000'
+  - key: Minimum acceptable frequency (Hz)
+    value: '25.200000'
+  - key: Maximum acceptable frequency (Hz)
+    value: '35.200000'
+---
+header:
+  stamp:
+    sec: 1796302175
+    nanosec: 61609563
+  frame_id: ''
+status:
+- level: "\x02"
+  name: 'ekf_filter_node: odometry/filtered topic status'
+  message: No events recorded.
+  hardware_id: none
+  values:
+  - key: Events in window
+    value: '0'
+  - key: Events since startup
+    value: '0'
+  - key: Duration of window (s)
+    value: '3.997506'
+  - key: Actual frequency (Hz)
+    value: '0.000000'
+  - key: Minimum acceptable frequency (Hz)
+    value: '25.200000'
+  - key: Maximum acceptable frequency (Hz)
+    value: '35.200000'
+---
+header:
+  stamp:
+    sec: 1796302176
+    nanosec: 61617753
+  frame_id: ''
+status:
+- level: "\x02"
+  name: 'ekf_filter_node: odometry/filtered topic status'
+  message: No events recorded.
+  hardware_id: none
+  values:
+  - key: Events in window
+    value: '0'
+  - key: Events since startup
+    value: '0'
+  - key: Duration of window (s)
+    value: '4.997487'
+  - key: Actual frequency (Hz)
+    value: '0.000000'
+  - key: Minimum acceptable frequency (Hz)
+    value: '25.200000'
+  - key: Maximum acceptable frequency (Hz)
+    value: '35.200000'
+---
+header:
+  stamp:
+    sec: 1796302177
+    nanosec: 61424218
+  frame_id: ''
+status:
+- level: "\x02"
+  name: 'ekf_filter_node: odometry/filtered topic status'
+  message: No events recorded.
+  hardware_id: none
+  values:
+  - key: Events in window
+    value: '0'
+  - key: Events since startup
+    value: '0'
+  - key: Duration of window (s)
+    value: '5.997364'
+  - key: Actual frequency (Hz)
+    value: '0.000000'
+  - key: Minimum acceptable frequency (Hz)
+    value: '25.200000'
+  - key: Maximum acceptable frequency (Hz)
+    value: '35.200000'
+---
+header:
+  stamp:
+    sec: 1796302178
+    nanosec: 61399053
+  frame_id: ''
+status:
+- level: "\x02"
+  name: 'ekf_filter_node: odometry/filtered topic status'
+  message: No events recorded.
+  hardware_id: none
+  values:
+  - key: Events in window
+    value: '0'
+  - key: Events since startup
+    value: '0'
+  - key: Duration of window (s)
+    value: '6.997338'
+  - key: Actual frequency (Hz)
+    value: '0.000000'
+  - key: Minimum acceptable frequency (Hz)
+    value: '25.200000'
+  - key: Maximum acceptable frequency (Hz)
+    value: '35.200000'
+---
+header:
+  stamp:
+    sec: 1796302179
+    nanosec: 61467345
+  frame_id: ''
+status:
+- level: "\x02"
+  name: 'ekf_filter_node: odometry/filtered topic status'
+  message: No events recorded.
+  hardware_id: none
+  values:
+  - key: Events in window
+    value: '0'
+  - key: Events since startup
+    value: '0'
+  - key: Duration of window (s)
+    value: '7.997404'
+  - key: Actual frequency (Hz)
+    value: '0.000000'
+  - key: Minimum acceptable frequency (Hz)
+    value: '25.200000'
+  - key: Maximum acceptable frequency (Hz)
+    value: '35.200000'
+---
+header:
+  stamp:
+    sec: 1796302180
+    nanosec: 61613685
+  frame_id: ''
+status:
+- level: "\x02"
+  name: 'ekf_filter_node: odometry/filtered topic status'
+  message: No events recorded.
+  hardware_id: none
+  values:
+  - key: Events in window
+    value: '0'
+  - key: Events since startup
+    value: '0'
+  - key: Duration of window (s)
+    value: '8.997541'
+  - key: Actual frequency (Hz)
+    value: '0.000000'
+  - key: Minimum acceptable frequency (Hz)
+    value: '25.200000'
+  - key: Maximum acceptable frequency (Hz)
+    value: '35.200000'
+---

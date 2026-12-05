@@ -1,0 +1,152 @@
+=== ros2 node list ===
+/ekf_filter_node
+/imu_link_static_tf_pub
+/mock_sensor_publisher
+/sensor_covariance_adapter
+/transform_listener_impl_5e42cd5af310
+
+=== ros2 topic list -t ===
+/diagnostics [diagnostic_msgs/msg/DiagnosticArray]
+/imu/data [sensor_msgs/msg/Imu]
+/imu/data/conditioned [sensor_msgs/msg/Imu]
+/odometry/filtered [nav_msgs/msg/Odometry]
+/parameter_events [rcl_interfaces/msg/ParameterEvent]
+/rosout [rcl_interfaces/msg/Log]
+/set_pose [geometry_msgs/msg/PoseWithCovarianceStamped]
+/tf [tf2_msgs/msg/TFMessage]
+/tf_static [tf2_msgs/msg/TFMessage]
+/wheel/odom [nav_msgs/msg/Odometry]
+/wheel/odom/conditioned [nav_msgs/msg/Odometry]
+
+=== ros2 topic hz /wheel/odom (5s) ===
+average rate: 20.011
+	min: 0.049s max: 0.051s std dev: 0.00061s window: 21
+average rate: 20.000
+	min: 0.049s max: 0.051s std dev: 0.00052s window: 41
+average rate: 20.005
+	min: 0.049s max: 0.051s std dev: 0.00050s window: 62
+average rate: 20.000
+	min: 0.048s max: 0.052s std dev: 0.00057s window: 82
+
+=== ros2 topic hz /imu/data (5s) ===
+average rate: 19.988
+	min: 0.049s max: 0.052s std dev: 0.00058s window: 21
+average rate: 19.994
+	min: 0.049s max: 0.052s std dev: 0.00060s window: 42
+average rate: 19.989
+	min: 0.049s max: 0.052s std dev: 0.00061s window: 62
+average rate: 19.996
+	min: 0.048s max: 0.052s std dev: 0.00062s window: 83
+
+=== ros2 topic hz /odometry/filtered (5s) ===
+average rate: 29.980
+	min: 0.033s max: 0.034s std dev: 0.00030s window: 31
+average rate: 29.992
+	min: 0.033s max: 0.034s std dev: 0.00033s window: 62
+average rate: 29.993
+	min: 0.033s max: 0.034s std dev: 0.00032s window: 92
+
+=== ros2 topic echo /diagnostics (3s) ===
+header:
+  stamp:
+    sec: 1796319286
+    nanosec: 135124695
+  frame_id: ''
+status:
+- level: "\0"
+  name: 'ekf_filter_node: Filter diagnostic updater'
+  message: The robot_localization state estimation node appears to be functioning properly.
+  hardware_id: none
+  values: []
+- level: "\0"
+  name: 'ekf_filter_node: odometry/filtered topic status'
+  message: ''
+  hardware_id: none
+  values:
+  - key: Events in window
+    value: '150'
+  - key: Events since startup
+    value: '621'
+  - key: Duration of window (s)
+    value: '4.999887'
+  - key: Actual frequency (Hz)
+    value: '30.000680'
+  - key: Minimum acceptable frequency (Hz)
+    value: '25.200000'
+  - key: Maximum acceptable frequency (Hz)
+    value: '35.200000'
+---
+header:
+  stamp:
+    sec: 1796319286
+    nanosec: 573314894
+  frame_id: ''
+status:
+- level: "\0"
+  name: 'ekf_filter_node: Filter diagnostic updater'
+  message: The robot_localization state estimation node appears to be functioning properly.
+  hardware_id: none
+  values: []
+
+=== ros2 run tf2_ros tf2_echo odom base_footprint (4s) ===
+[INFO] [1796319287.758061129] [tf2_echo]: Waiting for transform odom ->  base_footprint: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+At time 1796319288.372862921
+- Translation: [-1.988, 2.221, 0.000]
+- Rotation: in Quaternion (xyzw) [0.000, 0.000, -0.757, 0.653]
+- Rotation: in RPY (radian) [0.000, 0.000, -1.717]
+- Rotation: in RPY (degree) [0.000, 0.000, -98.390]
+- Matrix:
+ -0.146  0.989  0.000 -1.988
+ -0.989 -0.146 -0.000  2.221
+ -0.000  0.000  1.000  0.000
+  0.000  0.000  0.000  1.000
+At time 1796319289.372991340
+- Translation: [-1.992, 1.822, 0.000]
+- Rotation: in Quaternion (xyzw) [0.000, 0.000, -0.688, 0.726]
+- Rotation: in RPY (radian) [0.000, 0.000, -1.517]
+- Rotation: in RPY (degree) [0.000, 0.000, -86.922]
+- Matrix:
+  0.054  0.999  0.000 -1.992
+ -0.999  0.054 -0.000  1.822
+ -0.000  0.000  1.000  0.000
+  0.000  0.000  0.000  1.000
+At time 1796319290.372840538
+- Translation: [-1.917, 1.430, 0.000]
+- Rotation: in Quaternion (xyzw) [0.000, 0.000, -0.612, 0.791]
+- Rotation: in RPY (radian) [0.000, 0.000, -1.317]
+- Rotation: in RPY (degree) [0.000, 0.000, -75.459]
+- Matrix:
+  0.251  0.968  0.000 -1.917
+ -0.968  0.251 -0.000  1.430
+ -0.000  0.000  1.000  0.000
+  0.000  0.000  0.000  1.000
+[INFO] [1796319291.295435579] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+
+=== ros2 run tf2_ros tf2_echo base_footprint imu_link (3s) ===
+[INFO] [1796319291.421546709] [tf2_echo]: Waiting for transform base_footprint ->  imu_link: Invalid frame ID "base_footprint" passed to canTransform argument target_frame - frame does not exist
+At time 0.0
+- Translation: [0.000, 0.000, 0.150]
+- Rotation: in Quaternion (xyzw) [0.000, 0.000, 0.000, 1.000]
+- Rotation: in RPY (radian) [0.000, -0.000, 0.000]
+- Rotation: in RPY (degree) [0.000, -0.000, 0.000]
+- Matrix:
+  1.000  0.000  0.000  0.000
+  0.000  1.000  0.000  0.000
+  0.000  0.000  1.000  0.150
+  0.000  0.000  0.000  1.000
+At time 0.0
+- Translation: [0.000, 0.000, 0.150]
+- Rotation: in Quaternion (xyzw) [0.000, 0.000, 0.000, 1.000]
+- Rotation: in RPY (radian) [0.000, -0.000, 0.000]
+- Rotation: in RPY (degree) [0.000, -0.000, 0.000]
+- Matrix:
+  1.000  0.000  0.000  0.000
+  0.000  1.000  0.000  0.000
+  0.000  0.000  1.000  0.150
+  0.000  0.000  0.000  1.000
+[INFO] [1796319294.301242371] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+
+=== ros2 run tf2_tools view_frames ===
+[INFO] [1796319294.703863540] [view_frames]: Listening to tf data for 5.0 seconds...
+[INFO] [1796319299.707843468] [view_frames]: Generating graph in frames.pdf file...
+[INFO] [1796319299.710999747] [view_frames]: Result:tf2_msgs.srv.FrameGraph_Response(frame_yaml="imu_link: \n  parent: 'base_link'\n  broadcaster: 'default_authority'\n  rate: 10000.000\n  most_recent_transform: 0.000000\n  oldest_transform: 0.000000\n  buffer_length: 0.000\nbase_link: \n  parent: 'base_footprint'\n  broadcaster: 'default_authority'\n  rate: 10000.000\n  most_recent_transform: 0.000000\n  oldest_transform: 0.000000\n  buffer_length: 0.000\nbase_footprint: \n  parent: 'odom'\n  broadcaster: 'default_authority'\n  rate: 30.200\n  most_recent_transform: 1796319299.706213\n  oldest_transform: 1796319294.706269\n  buffer_length: 5.000\n")

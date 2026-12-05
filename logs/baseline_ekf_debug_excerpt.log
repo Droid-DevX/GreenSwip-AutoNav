@@ -1,0 +1,6 @@
+Could not transform measurement into base_footprint. Ignoring...
+Did *not* enqueue measurement for imu0_twist_twist
+Could not transform measurement into base_footprint. Ignoring...
+Did *not* enqueue measurement for imu0_acceleration_acceleration
+WARNING: measurement had very small error covariance for index 6. Adding some noise to maintain filter stability.
+WARNING: measurement had very small error covariance for index 7. Adding some noise to maintain filter stability.

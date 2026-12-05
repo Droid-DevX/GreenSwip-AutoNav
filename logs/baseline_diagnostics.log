@@ -1,0 +1,258 @@
+=== ros2 node list ===
+/ekf_filter_node
+/mock_sensor_publisher
+/transform_listener_impl_5bfe66f8b590
+
+=== ros2 topic list -t ===
+/diagnostics [diagnostic_msgs/msg/DiagnosticArray]
+/imu/data [sensor_msgs/msg/Imu]
+/odometry/filtered [nav_msgs/msg/Odometry]
+/parameter_events [rcl_interfaces/msg/ParameterEvent]
+/rosout [rcl_interfaces/msg/Log]
+/set_pose [geometry_msgs/msg/PoseWithCovarianceStamped]
+/tf [tf2_msgs/msg/TFMessage]
+/tf_static [tf2_msgs/msg/TFMessage]
+/wheel/odom [nav_msgs/msg/Odometry]
+
+=== ros2 topic info /wheel/odom -v ===
+Type: nav_msgs/msg/Odometry
+
+Publisher count: 1
+
+Node name: mock_sensor_publisher
+Node namespace: /
+Topic type: nav_msgs/msg/Odometry
+Endpoint type: PUBLISHER
+GID: 01.0f.c7.84.03.2e.bd.9b.00.00.00.00.00.00.11.03.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Subscription count: 1
+
+Node name: ekf_filter_node
+Node namespace: /
+Topic type: nav_msgs/msg/Odometry
+Endpoint type: SUBSCRIPTION
+GID: 01.0f.c7.84.15.2e.b7.43.00.00.00.00.00.00.1f.04.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+
+=== ros2 topic info /imu/data -v ===
+Type: sensor_msgs/msg/Imu
+
+Publisher count: 1
+
+Node name: mock_sensor_publisher
+Node namespace: /
+Topic type: sensor_msgs/msg/Imu
+Endpoint type: PUBLISHER
+GID: 01.0f.c7.84.03.2e.bd.9b.00.00.00.00.00.00.12.03.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Subscription count: 1
+
+Node name: ekf_filter_node
+Node namespace: /
+Topic type: sensor_msgs/msg/Imu
+Endpoint type: SUBSCRIPTION
+GID: 01.0f.c7.84.15.2e.b7.43.00.00.00.00.00.00.20.04.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+
+=== ros2 topic info /odometry/filtered -v ===
+Type: nav_msgs/msg/Odometry
+
+Publisher count: 1
+
+Node name: ekf_filter_node
+Node namespace: /
+Topic type: nav_msgs/msg/Odometry
+Endpoint type: PUBLISHER
+GID: 01.0f.c7.84.15.2e.b7.43.00.00.00.00.00.00.21.03.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Subscription count: 0
+
+
+=== ros2 topic hz /wheel/odom (8s) ===
+average rate: 19.986
+	min: 0.049s max: 0.051s std dev: 0.00046s window: 21
+average rate: 19.986
+	min: 0.049s max: 0.051s std dev: 0.00039s window: 41
+average rate: 19.995
+	min: 0.049s max: 0.051s std dev: 0.00038s window: 62
+average rate: 19.993
+	min: 0.049s max: 0.051s std dev: 0.00043s window: 82
+average rate: 19.999
+	min: 0.049s max: 0.051s std dev: 0.00043s window: 103
+average rate: 19.996
+	min: 0.049s max: 0.051s std dev: 0.00042s window: 123
+average rate: 19.999
+	min: 0.049s max: 0.051s std dev: 0.00042s window: 144
+
+=== ros2 topic hz /imu/data (8s) ===
+average rate: 19.989
+	min: 0.049s max: 0.051s std dev: 0.00040s window: 21
+average rate: 20.000
+	min: 0.049s max: 0.051s std dev: 0.00045s window: 42
+average rate: 19.994
+	min: 0.049s max: 0.051s std dev: 0.00043s window: 62
+average rate: 19.998
+	min: 0.049s max: 0.051s std dev: 0.00041s window: 83
+average rate: 19.997
+	min: 0.049s max: 0.051s std dev: 0.00040s window: 103
+average rate: 20.000
+	min: 0.049s max: 0.051s std dev: 0.00041s window: 124
+
+=== ros2 topic hz /odometry/filtered (8s) ===
+average rate: 29.994
+	min: 0.033s max: 0.034s std dev: 0.00014s window: 31
+average rate: 29.992
+	min: 0.033s max: 0.034s std dev: 0.00023s window: 61
+average rate: 29.996
+	min: 0.033s max: 0.034s std dev: 0.00023s window: 92
+average rate: 29.998
+	min: 0.033s max: 0.034s std dev: 0.00022s window: 123
+average rate: 29.999
+	min: 0.032s max: 0.034s std dev: 0.00024s window: 154
+average rate: 29.997
+	min: 0.032s max: 0.034s std dev: 0.00023s window: 184
+average rate: 29.996
+	min: 0.032s max: 0.034s std dev: 0.00023s window: 214
+failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:241
+
+=== ros2 topic echo /odometry/filtered (5s) ===
+header:
+  stamp:
+    sec: 1796302137
+    nanosec: 711100229
+  frame_id: odom
+child_frame_id: base_footprint
+pose:
+  pose:
+    position:
+      x: -0.47824994792150105
+      y: 0.0820303954653772
+      z: 0.0
+    orientation:
+      x: 0.0
+      y: 0.0
+      z: 0.010495405481051956
+      w: 0.9999449217150854
+  covariance:
+  - 0.009997205325030118
+  - -2.3181682372207289e-07
+  - 0.0
+  - 0.0
+  - 0.0
+  - -3.3856071009153035e-06
+  - -2.318168237220727e-07
+  - 0.010007940715614411
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.00015662670601304077
+  - 0.0
+  - 0.0
+  - 4.999167707523077e-07
+  - -5.616135768994158e-18
+  - -5.542923487758226e-16
+  - 0.0
+  - 0.0
+  - 0.0
+  - -5.6161357689941586e-18
+  - 4.998335969526859e-07
+  - -3.8633790835557456e-23
+  - 0.0
+  - 0.0
+  - 0.0
+  - -5.542923487758228e-16
+
+=== ros2 run tf2_ros tf2_echo odom base_footprint (5s) ===
+[INFO] [1796302138.037619646] [tf2_echo]: Waiting for transform odom ->  base_footprint: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+At time 1796302139.11055927
+- Translation: [0.034, 0.003, 0.000]
+- Rotation: in Quaternion (xyzw) [0.000, 0.000, 0.011, 1.000]
+- Rotation: in RPY (radian) [0.000, -0.000, 0.021]
+- Rotation: in RPY (degree) [0.000, -0.000, 1.217]
+- Matrix:
+  1.000 -0.021  0.000  0.034
+  0.021  1.000  0.000  0.003
+  0.000  0.000  1.000  0.000
+  0.000  0.000  0.000  1.000
+At time 1796302140.11299920
+- Translation: [0.431, 0.034, 0.000]
+- Rotation: in Quaternion (xyzw) [0.000, 0.000, 0.011, 1.000]
+- Rotation: in RPY (radian) [0.000, -0.000, 0.021]
+- Rotation: in RPY (degree) [0.000, -0.000, 1.228]
+- Matrix:
+  1.000 -0.021  0.000  0.431
+  0.021  1.000  0.000  0.034
+  0.000  0.000  1.000  0.000
+  0.000  0.000  0.000  1.000
+At time 1796302141.11165709
+- Translation: [0.815, 0.143, 0.000]
+- Rotation: in Quaternion (xyzw) [0.000, 0.000, 0.011, 1.000]
+- Rotation: in RPY (radian) [0.000, -0.000, 0.022]
+- Rotation: in RPY (degree) [0.000, -0.000, 1.239]
+- Matrix:
+  1.000 -0.022  0.000  0.815
+  0.022  1.000  0.000  0.143
+  0.000  0.000  1.000  0.000
+  0.000  0.000  0.000  1.000
+At time 1796302142.11303316
+- Translation: [1.170, 0.326, 0.000]
+- Rotation: in Quaternion (xyzw) [0.000, 0.000, 0.011, 1.000]
+- Rotation: in RPY (radian) [0.000, -0.000, 0.022]
+- Rotation: in RPY (degree) [0.000, -0.000, 1.250]
+- Matrix:
+  1.000 -0.022  0.000  1.170
+  0.022  1.000  0.000  0.326
+  0.000  0.000  1.000  0.000
+  0.000  0.000  0.000  1.000
+[INFO] [1796302142.918278874] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+
+=== ros2 run tf2_ros tf2_echo base_footprint imu_link (5s) ===
+[INFO] [1796302143.037208117] [tf2_echo]: Waiting for transform base_footprint ->  imu_link: Invalid frame ID "base_footprint" passed to canTransform argument target_frame - frame does not exist
+[INFO] [1796302145.030480000] [tf2_echo]: Waiting for transform base_footprint ->  imu_link: Invalid frame ID "imu_link" passed to canTransform argument source_frame - frame does not exist
+[INFO] [1796302146.030533740] [tf2_echo]: Waiting for transform base_footprint ->  imu_link: Invalid frame ID "imu_link" passed to canTransform argument source_frame - frame does not exist
+[INFO] [1796302147.923184213] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+
+=== ros2 run tf2_tools view_frames ===
+[INFO] [1796302148.291190142] [view_frames]: Listening to tf data for 5.0 seconds...
+[INFO] [1796302153.319969758] [view_frames]: Generating graph in frames.pdf file...
+[INFO] [1796302153.323401243] [view_frames]: Result:tf2_msgs.srv.FrameGraph_Response(frame_yaml="base_footprint: \n  parent: 'odom'\n  broadcaster: 'default_authority'\n  rate: 30.097\n  most_recent_transform: 1796302153.311240\n  oldest_transform: 1796302148.260965\n  buffer_length: 5.050\nbase_link: \n  parent: 'base_footprint'\n  broadcaster: 'default_authority'\n  rate: 10000.000\n  most_recent_transform: 0.000000\n  oldest_transform: 0.000000\n  buffer_length: 0.000\n")
